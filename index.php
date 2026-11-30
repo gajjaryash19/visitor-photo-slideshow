@@ -1,44 +1,54 @@
 <?php
+session_start();
 
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/visitor.php';
 
-// Check whether this visitor already exists.
+$error = '';
+$success = '';
+
+/*
+|--------------------------------------------------------------------------
+| Identify the current visitor
+|--------------------------------------------------------------------------
+*/
+
 $visitor = getCurrentVisitor($conn);
 
-$error = '';
+/*
+|--------------------------------------------------------------------------
+| Register a new visitor if no valid visitor cookie exists
+|--------------------------------------------------------------------------
+*/
 
-// Process registration only for new visitors.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$visitor) {
-
     $name = trim($_POST['name'] ?? '');
 
-    // Validate the visitor name.
-    if ($name === '') {
-
-        $error = 'Please enter your name.';
-    } elseif (mb_strlen($name, 'UTF-8') > 100) {
-
-        $error = 'Name cannot exceed 100 characters.';
+    if ($name === '' || mb_strlen($name) > 100) {
+        $error = 'Please enter a name between 1 and 100 characters.';
     } else {
+        $visitor = createVisitor($conn, $name);
 
-        // Register the new visitor.
-        $newVisitor = createVisitor($conn, $name);
-
-        if ($newVisitor) {
-
-            // Redirect to prevent duplicate form submission.
+        if ($visitor) {
             header('Location: index.php');
             exit;
-        } else {
-
-            $error = 'Registration failed. Please try again.';
         }
+
+        $error = 'Registration failed. Please try again.';
     }
 }
 
-$conn->close();
+/*
+|--------------------------------------------------------------------------
+| Generate a CSRF token for the upload form
+|--------------------------------------------------------------------------
+*/
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$conn->close();
 ?>
 
 <!DOCTYPE html>
@@ -46,71 +56,108 @@ $conn->close();
 
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
-    <title>Visitor Registration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Photo Upload</title>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>
 
-    <h1>Visitor Photo Slideshow System</h1>
+    <main class="container">
 
-    <?php if ($visitor): ?>
+        <h1>Visitor Photo Slideshow</h1>
 
-        <h2>Welcome back,
-            <?php echo htmlspecialchars(
-                $visitor['name'],
-                ENT_QUOTES,
-                'UTF-8'
-            ); ?>!
-        </h2>
+        <?php if ($visitor): ?>
 
-        <p>
-            You have been identified as a returning visitor.
-        </p>
+            <h2>Welcome, <?= htmlspecialchars($visitor['name']) ?></h2>
 
-        <p>
-            Your visitor ID is:
-            <?php echo (int) $visitor['id']; ?>
-        </p>
+            <p>You are recognized as a returning visitor or registered visitor.</p>
 
-    <?php else: ?>
+            <section>
+                <h2>Upload Your Photos</h2>
 
-        <h2>Welcome! Please register.</h2>
+                <p>
+                    Select up to 5 JPEG, PNG, or WebP images.
+                    Each image must be 5 MB or smaller.
+                </p>
 
-        <p>Enter your name to continue.</p>
+                <form id="uploadForm"
+                    action="api/upload.php"
+                    method="POST"
+                    enctype="multipart/form-data">
 
-        <?php if ($error !== ''): ?>
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
-            <p style="color: red;">
-                <?php echo htmlspecialchars(
-                    $error,
-                    ENT_QUOTES,
-                    'UTF-8'
-                ); ?>
-            </p>
+                    <label for="photos">Choose photos:</label>
+
+                    <input
+                        type="file"
+                        id="photos"
+                        name="photos[]"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        required>
+
+                    <br><br>
+
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="consent"
+                            value="1"
+                            required>
+                        I give permission for these photos to be displayed
+                        publicly in the visitor slideshow.
+                    </label>
+
+                    <br><br>
+
+                    <button type="submit" id="uploadButton">
+                        Upload Photos
+                    </button>
+
+                </form>
+
+                <p id="uploadMessage" role="status" aria-live="polite"></p>
+
+            </section>
+
+        <?php else: ?>
+
+            <h2>Visitor Registration</h2>
+
+            <p>Enter your name to register and upload photos.</p>
+
+            <form method="POST" action="index.php">
+
+                <label for="name">Your name:</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    maxlength="100"
+                    required>
+
+                <button type="submit">Register</button>
+
+            </form>
 
         <?php endif; ?>
 
-        <form method="POST" action="">
+        <?php if ($error !== ''): ?>
+            <p class="error">
+                <?= htmlspecialchars($error) ?>
+            </p>
+        <?php endif; ?>
 
-            <label for="name">Your Name:</label>
+    </main>
 
-            <input
-                type="text"
-                id="name"
-                name="name"
-                maxlength="100"
-                required>
-
-            <button type="submit">
-                Register
-            </button>
-
-        </form>
-
+    <?php if ($visitor): ?>
+        <script src="assets/js/upload.js"></script>
     <?php endif; ?>
 
 </body>
