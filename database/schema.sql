@@ -31,3 +31,16 @@ CREATE TABLE IF NOT EXISTS photos (
         REFERENCES visitors(id)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+ALTER TABLE visitors
+ADD COLUMN token_expires_at DATETIME NULL
+AFTER token_hash;
+
+UPDATE visitors
+SET token_expires_at = DATE_ADD(created_at, INTERVAL 365 DAY)
+WHERE token_expires_at IS NULL;
+
+ALTER TABLE visitors
+MODIFY token_expires_at DATETIME NOT NULL;
+
+token_expires_at DATETIME NOT NULL,
