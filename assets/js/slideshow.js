@@ -29,20 +29,21 @@ function showPhoto() {
 
     const photo = photos[currentIndex];
 
-    slideshowImage.onerror = function () {
-
-        // Remove the image that could not be loaded.
-        photos = photos.filter(item => item.id !== photo.id);
-
-        currentIndex = 0;
-
-        showPhoto();
-    };
-
     statusMessage.style.display = 'none';
     slideshowImage.style.display = 'block';
 
     slideshowImage.src = photo.url;
+
+    slideshowImage.onerror = function () {
+        statusMessage.textContent =
+            'Unable to display this photo. Loading the next one...';
+
+        statusMessage.style.display = 'block';
+
+        slideshowImage.style.display = 'none';
+
+        setTimeout(showNextPhoto, 1000);
+    };
 }
 
 /*

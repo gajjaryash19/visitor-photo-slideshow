@@ -1,1 +1,4 @@
-Require all denied  
+# Prevent access to environment and configuration files.
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>

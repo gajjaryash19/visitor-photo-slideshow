@@ -34,13 +34,14 @@ $password = getenv('DB_PASSWORD') ?: '';
 $database = getenv('DB_NAME') ?: 'visitor_slideshow';
 
 $conn = new mysqli($host, $username, $password, $database);
-$conn->query("SET time_zone = '+00:00'");
 
 if ($conn->connect_error) {
     // Log technical details on the server; show a generic message to visitors.
     error_log('Database connection failed: ' . $conn->connect_error);
     die('Database connection failed. Check the local database configuration.');
 }
+
+$conn->query("SET time_zone = '+00:00'");
 
 if (!$conn->set_charset('utf8mb4')) {
     error_log('Could not set database character set: ' . $conn->error);
