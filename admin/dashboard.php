@@ -25,85 +25,111 @@ $csrfToken = getAdminCsrfToken();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Admin Dashboard</title>
+    <title>Admin Dashboard | Visitor Photo Slideshow</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: #f1f3f5;
-            font-family: Arial, sans-serif;
-            color: #222;
-        }
-
-        .dashboard {
-            width: 90%;
-            max-width: 800px;
-            margin: 60px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        h1 {
-            margin-top: 0;
-        }
-
-        .welcome {
-            color: #555;
-            margin-bottom: 25px;
-        }
-
-        .logout-button {
-            padding: 11px 20px;
-            border: none;
-            border-radius: 4px;
-            background: #222;
-            color: white;
-            font-size: 15px;
-            cursor: pointer;
-        }
-
-        .logout-button:hover {
-            background: #444;
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 
-<body>
+<body class="page-admin-dashboard">
 
-    <main class="dashboard">
+    <main class="page-container">
 
-        <h1>Admin Dashboard</h1>
+        <header class="top-bar">
 
-        <p class="welcome">
-            Welcome,
-            <?= htmlspecialchars($adminUsername, ENT_QUOTES, 'UTF-8') ?>.
-        </p>
+            <p class="site-title">
+                VISITOR PHOTO SLIDESHOW
+            </p>
 
-        <p>You are successfully logged in as an administrator.</p>
+            <p class="admin-label">
+                Administrator:
+                <?= htmlspecialchars($adminUsername, ENT_QUOTES, 'UTF-8') ?>
+            </p>
 
-        <p>
-            Photo management features will be added in the next task.
-        </p>
+        </header>
 
-        <form method="POST" action="logout.php">
+        <section class="dashboard-card">
 
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+            <div class="dashboard-heading">
+                <h1>Admin Dashboard</h1>
 
-            <button type="submit" class="logout-button">
-                Log Out
-            </button>
+                <p class="welcome">
+                    Welcome,
+                    <?= htmlspecialchars($adminUsername, ENT_QUOTES, 'UTF-8') ?>.
+                    You are successfully logged in.
+                </p>
+            </div>
 
-        </form>
+            <h2 class="section-title">
+                Manage Your Application
+            </h2>
+
+            <div class="action-grid">
+
+                <a href="photos.php" class="action-card">
+
+                    <div>
+                        <h3>Manage Visitor Photos</h3>
+
+                        <p>
+                            View uploaded photos, check visitor details
+                            and remove photos when necessary.
+                        </p>
+                    </div>
+
+                    <span class="action-link">
+                        View Photos &rarr;
+                    </span>
+
+                </a>
+
+                <a href="../slideshow.php" class="action-card">
+
+                    <div>
+                        <h3>Open Slideshow</h3>
+
+                        <p>
+                            Open the public slideshow to see how
+                            visitor photos appear on the display.
+                        </p>
+                    </div>
+
+                    <span class="action-link">
+                        View Slideshow &rarr;
+                    </span>
+
+                </a>
+
+            </div>
+
+            <footer class="bottom-bar">
+
+                <p class="dashboard-note">
+                    Use the management section to review uploaded photos.
+                </p>
+
+                <form method="POST" action="logout.php">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+
+                    <button type="submit" class="logout-button">
+                        Log Out
+                    </button>
+
+                </form>
+
+            </footer>
+
+        </section>
 
     </main>
 

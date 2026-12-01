@@ -59,81 +59,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    <title>Admin Login | Visitor Photo Slideshow</title>
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #f1f3f5;
-            font-family: Arial, sans-serif;
-        }
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
-        .login-container {
-            width: 90%;
-            max-width: 380px;
-            padding: 30px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        h1 {
-            margin-top: 0;
-            text-align: center;
-            font-size: 24px;
-        }
-
-        label {
-            display: block;
-            margin-top: 16px;
-            margin-bottom: 6px;
-        }
-
-        input {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 22px;
-            padding: 12px;
-            border: none;
-            border-radius: 4px;
-            background: #222;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #444;
-        }
-
-        .error {
-            padding: 10px;
-            margin-bottom: 15px;
-            color: #a00000;
-            background: #ffecec;
-            border-radius: 4px;
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 
-<body>
+<body class="page-admin-login">
 
     <main class="login-container">
-        <h1>Admin Login</h1>
+
+        <div class="login-heading">
+            <h1>Admin Login</h1>
+            <p>Sign in to manage visitor photos.</p>
+        </div>
 
         <?php if ($error !== ''): ?>
             <div class="error" role="alert">
@@ -148,25 +94,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 name="csrf_token"
                 value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
-            <label for="username">Username</label>
-            <input
-                type="text"
-                id="username"
-                name="username"
-                required
-                autocomplete="username">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    required
+                    autocomplete="username">
+            </div>
 
-            <label for="password">Password</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                required
-                autocomplete="current-password">
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    autocomplete="current-password">
+            </div>
 
             <button type="submit">Log In</button>
 
         </form>
+
+        <a class="back-link" href="../index.php">
+            Back to Visitor Page
+        </a>
+
     </main>
 
 </body>

@@ -79,233 +79,168 @@ $conn->close();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Uploaded Photos</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    <title>Uploaded Photos | Visitor Photo Slideshow</title>
 
-        body {
-            margin: 0;
-            padding: 25px;
-            background: #f1f3f5;
-            font-family: Arial, sans-serif;
-        }
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
-        .container {
-            max-width: 1200px;
-            margin: auto;
-            padding: 25px;
-            background: white;
-            border-radius: 8px;
-        }
-
-        h1 {
-            margin-top: 0;
-        }
-
-        .navigation {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-
-        .navigation a {
-            color: #0056b3;
-            text-decoration: none;
-        }
-
-        .navigation a:hover {
-            text-decoration: underline;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-
-        th,
-        td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            vertical-align: middle;
-        }
-
-        th {
-            background: #f5f5f5;
-        }
-
-        .photo-preview {
-            width: 110px;
-            height: 80px;
-            object-fit: contain;
-            background: #eee;
-            border-radius: 4px;
-        }
-
-        .message {
-            padding: 15px;
-            margin-bottom: 15px;
-            background: #f5f5f5;
-            border-radius: 4px;
-        }
-
-        .success {
-            color: #176b35;
-            background: #eaf7ee;
-        }
-
-        .error {
-            color: #a00000;
-            background: #ffecec;
-        }
-
-        .delete-button {
-            padding: 8px 12px;
-            border: none;
-            border-radius: 4px;
-            background: #b42318;
-            color: white;
-            cursor: pointer;
-        }
-
-        .delete-button:hover {
-            background: #8f1c13;
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 
-<body>
+<body class="page-admin-photos">
 
-    <main class="container">
+    <main class="page-container">
 
-        <h1>Uploaded Photos</h1>
+        <section class="page-card">
 
-        <nav class="navigation">
-            <a href="dashboard.php">Dashboard</a>
-            <a href="../slideshow.php">View Slideshow</a>
-        </nav>
+            <header class="page-header">
+                <div>
+                    <h1>Uploaded Photos</h1>
 
-        <?php if ($statusMessage !== ''): ?>
-            <p class="message <?= $status === 'deleted' ? 'success' : 'error' ?>">
-                <?= htmlspecialchars($statusMessage, ENT_QUOTES, 'UTF-8') ?>
-            </p>
-        <?php endif; ?>
+                    <p class="page-description">
+                        View visitor uploads and manage the photos displayed
+                        in the slideshow.
+                    </p>
+                </div>
+            </header>
 
-        <?php if ($loadError): ?>
+            <nav class="navigation" aria-label="Admin navigation">
+                <a href="dashboard.php">Dashboard</a>
+                <a href="../slideshow.php">View Slideshow</a>
+            </nav>
 
-            <p class="message error">
-                Unable to load photos. Please try again later.
-            </p>
+            <?php if ($statusMessage !== ''): ?>
 
-        <?php elseif (empty($photos)): ?>
+                <p class="message <?= $status === 'deleted' ? 'success' : 'error' ?>">
+                    <?= htmlspecialchars($statusMessage, ENT_QUOTES, 'UTF-8') ?>
+                </p>
 
-            <p class="message">
-                No photos have been uploaded yet.
-            </p>
+            <?php endif; ?>
 
-        <?php else: ?>
+            <?php if ($loadError): ?>
 
-            <div class="table-wrapper">
+                <p class="message error" role="alert">
+                    Unable to load photos. Please try again later.
+                </p>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Photo ID</th>
-                            <th>Visitor Name</th>
-                            <th>Original Filename</th>
-                            <th>Upload Date</th>
-                            <th>Preview</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+            <?php elseif (empty($photos)): ?>
 
-                    <tbody>
+                <div class="empty-state">
+                    No photos have been uploaded yet.
+                </div>
 
-                        <?php foreach ($photos as $photo): ?>
+            <?php else: ?>
 
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
                             <tr>
-                                <td>
-                                    <?= htmlspecialchars(
-                                        (string) $photo['id'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars(
-                                        (string) $photo['visitor_name'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars(
-                                        (string) $photo['original_name'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars(
-                                        (string) $photo['uploaded_at'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>
-                                </td>
-
-                                <td>
-                                    <img
-                                        class="photo-preview"
-                                        src="../api/photo.php?id=<?= (int) $photo['id'] ?>"
-                                        alt="Photo preview"
-                                        loading="lazy">
-                                </td>
-
-                                <td>
-                                    <form method="POST" action="delete_photo.php">
-
-                                        <input
-                                            type="hidden"
-                                            name="csrf_token"
-                                            value="<?= htmlspecialchars(
-                                                        $csrfToken,
-                                                        ENT_QUOTES,
-                                                        'UTF-8'
-                                                    ) ?>">
-
-                                        <input
-                                            type="hidden"
-                                            name="photo_id"
-                                            value="<?= (int) $photo['id'] ?>">
-
-                                        <button
-                                            type="submit"
-                                            class="delete-button">
-                                            Delete
-                                        </button>
-
-                                    </form>
-                                </td>
+                                <th>Photo ID</th>
+                                <th>Visitor Name</th>
+                                <th>Original Filename</th>
+                                <th>Upload Date</th>
+                                <th>Preview</th>
+                                <th>Action</th>
                             </tr>
+                        </thead>
 
-                        <?php endforeach; ?>
+                        <tbody>
 
-                    </tbody>
-                </table>
+                            <?php foreach ($photos as $photo): ?>
 
-            </div>
+                                <tr>
 
-        <?php endif; ?>
+                                    <td class="photo-id">
+                                        <?= htmlspecialchars(
+                                            (string) $photo['id'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            (string) $photo['visitor_name'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td class="filename">
+                                        <?= htmlspecialchars(
+                                            (string) $photo['original_name'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            (string) $photo['uploaded_at'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <img
+                                            class="photo-preview"
+                                            src="../api/photo.php?id=<?= (int) $photo['id'] ?>"
+                                            alt="Photo preview"
+                                            loading="lazy">
+                                    </td>
+
+                                    <td>
+
+                                        <form
+                                            method="POST"
+                                            action="delete_photo.php"
+                                            onsubmit="return confirm('Are you sure you want to delete this photo? This action cannot be undone.');">
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="<?= htmlspecialchars(
+                                                            $csrfToken,
+                                                            ENT_QUOTES,
+                                                            'UTF-8'
+                                                        ) ?>">
+
+                                            <input
+                                                type="hidden"
+                                                name="photo_id"
+                                                value="<?= (int) $photo['id'] ?>">
+
+                                            <button
+                                                type="submit"
+                                                class="delete-button">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            <?php endif; ?>
+
+        </section>
 
     </main>
 

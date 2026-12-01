@@ -7,68 +7,25 @@
 
     <title>Visitor Photo Slideshow</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
-        body {
-            margin: 0;
-            width: 100%;
-            height: 100vh;
-            overflow: hidden;
-            background: #111;
-            color: white;
-            font-family: Arial, sans-serif;
-        }
-
-        .slideshow {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        #slideshowImage {
-            max-width: 100%;
-            max-height: 100%;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: none;
-        }
-
-        #statusMessage {
-            text-align: center;
-            font-size: clamp(20px, 3vw, 32px);
-            padding: 20px;
-        }
-
-        #fullscreenButton {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            padding: 12px 18px;
-            border: none;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        #fullscreenButton:hover {
-            background: rgba(255, 255, 255, 0.35);
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
-<body>
+<body class="page-slideshow">
 
     <main class="slideshow" id="slideshow">
+
+        <header class="slideshow-header">
+            <p class="slideshow-title">
+                Visitor Photo Slideshow
+            </p>
+        </header>
 
         <img
             id="slideshowImage"
