@@ -192,6 +192,28 @@ for ($i = 0; $i < $totalPhotos; $i++) {
     }
 
     /*
+ * Limit image dimensions to reduce excessive memory usage
+ * when images are decoded by the slideshow browser.
+ */
+    $maximumPixels = 20000000; // 20 megapixels
+
+    $width = $imageInfo[0];
+    $height = $imageInfo[1];
+
+    if (
+        $width <= 0 ||
+        $height <= 0 ||
+        ($width * $height) > $maximumPixels
+    ) {
+        finfo_close($finfo);
+        sendResponse(
+            false,
+            'Image dimensions are too large. Please choose a smaller image.',
+            400
+        );
+    }
+
+    /*
      * Keep the original name only as metadata.
      * Never use it as the stored filename.
      */

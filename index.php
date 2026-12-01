@@ -15,6 +15,11 @@ $success = '';
 
 $visitor = getCurrentVisitor($conn);
 
+// Generate a CSRF token for the visitor forms.
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 /*
 |--------------------------------------------------------------------------
 | Register a new visitor if no valid visitor cookie exists
@@ -22,30 +27,31 @@ $visitor = getCurrentVisitor($conn);
 */
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$visitor) {
-    $name = trim($_POST['name'] ?? '');
 
-    if ($name === '' || mb_strlen($name) > 100) {
-        $error = 'Please enter a name between 1 and 100 characters.';
+    $submittedToken = $_POST['csrf_token'] ?? '';
+
+    if (
+        !is_string($submittedToken) ||
+        !hash_equals($_SESSION['csrf_token'], $submittedToken)
+    ) {
+        $error = 'Invalid request. Please refresh the page and try again.';
     } else {
-        $visitor = createVisitor($conn, $name);
+        $name = $_POST['name'] ?? '';
+        $name = is_string($name) ? trim($name) : '';
 
-        if ($visitor) {
-            header('Location: index.php');
-            exit;
+        if ($name === '' || mb_strlen($name) > 100) {
+            $error = 'Please enter a name between 1 and 100 characters.';
+        } else {
+            $visitor = createVisitor($conn, $name);
+
+            if ($visitor) {
+                header('Location: index.php');
+                exit;
+            }
+
+            $error = 'Registration failed. Please try again.';
         }
-
-        $error = 'Registration failed. Please try again.';
     }
-}
-
-/*
-|--------------------------------------------------------------------------
-| Generate a CSRF token for the upload form
-|--------------------------------------------------------------------------
-*/
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 $conn->close();
@@ -190,6 +196,15 @@ $conn->close();
                     </p>
 
                     <form method="POST" action="index.php">
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="<?= htmlspecialchars(
+                                        $_SESSION['csrf_token'],
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>">
 
                         <div class="field">
 
