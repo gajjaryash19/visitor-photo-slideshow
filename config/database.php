@@ -33,17 +33,49 @@ $username = getenv('DB_USER') ?: 'root';
 $password = getenv('DB_PASSWORD') ?: '';
 $database = getenv('DB_NAME') ?: 'visitor_slideshow';
 
-$conn = new mysqli($host, $username, $password, $database);
+function handleDatabaseConnectionError($technicalDetails)
+{
+    error_log('Database connection failed: ' . $technicalDetails);
 
-if ($conn->connect_error) {
-    // Log technical details on the server; show a generic message to visitors.
-    error_log('Database connection failed: ' . $conn->connect_error);
-    die('Database connection failed. Check the local database configuration.');
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+
+    $isJsonResponse = false;
+    foreach (headers_list() as $header) {
+        if (stripos($header, 'Content-Type: application/json') === 0) {
+            $isJsonResponse = true;
+            break;
+        }
+    }
+
+    $safeMessage = 'Database connection failed. Check the local database configuration.';
+
+    if ($isJsonResponse) {
+        echo json_encode([
+            'success' => false,
+            'message' => $safeMessage
+        ]);
+        exit;
+    }
+
+    exit($safeMessage);
 }
 
-$conn->query("SET time_zone = '+00:00'");
+try {
+    $conn = new mysqli($host, $username, $password, $database);
 
-if (!$conn->set_charset('utf8mb4')) {
-    error_log('Could not set database character set: ' . $conn->error);
-    die('Could not configure the database connection.');
+    if ($conn->connect_error) {
+        handleDatabaseConnectionError($conn->connect_error);
+    }
+
+    if (!$conn->query("SET time_zone = '+00:00'")) {
+        handleDatabaseConnectionError($conn->error);
+    }
+
+    if (!$conn->set_charset('utf8mb4')) {
+        handleDatabaseConnectionError($conn->error);
+    }
+} catch (mysqli_sql_exception $e) {
+    handleDatabaseConnectionError($e->getMessage());
 }
