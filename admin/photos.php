@@ -80,13 +80,13 @@ $conn->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Uploaded Photos | Visitor Photo Slideshow</title>
+    <title>Photo Archive | Visitor Photo Slideshow</title>
 
-    <!-- Inter font -->
+    <!-- Editorial typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -94,24 +94,36 @@ $conn->close();
 
 <body class="page-admin-photos">
 
+    <div class="grain-overlay" aria-hidden="true"></div>
+
     <main class="page-container">
+
+        <header class="top-bar">
+            <p class="site-title">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span>Visitor Photo Slideshow</span>
+            </p>
+            <span class="count-pill"><?= count($photos) ?> <?= count($photos) === 1 ? 'FRAME' : 'FRAMES' ?></span>
+        </header>
 
         <section class="page-card">
 
             <header class="page-header">
                 <div>
-                    <h1>Uploaded Photos</h1>
+                    <span class="eyebrow">Exhibition Archive</span>
+                    <h1>Uploaded <em class="serif-italic">Frames</em></h1>
 
                     <p class="page-description">
-                        View visitor uploads and manage the photos displayed
-                        in the slideshow.
+                        Inspect visitor submissions and manage the photographs displayed in the live slideshow.
                     </p>
                 </div>
             </header>
 
             <nav class="navigation" aria-label="Admin navigation">
-                <a href="dashboard.php">Dashboard</a>
-                <a href="../slideshow.php">View Slideshow</a>
+                <div class="nav-links">
+                    <a href="dashboard.php">&larr; Dashboard</a>
+                    <a href="../slideshow.php">View Slideshow &rarr;</a>
+                </div>
             </nav>
 
             <?php if ($statusMessage !== ''): ?>
@@ -131,7 +143,7 @@ $conn->close();
             <?php elseif (empty($photos)): ?>
 
                 <div class="empty-state">
-                    No photos have been uploaded yet.
+                    No photographs have been submitted to the exhibition yet.
                 </div>
 
             <?php else: ?>
@@ -142,11 +154,11 @@ $conn->close();
 
                         <thead>
                             <tr>
-                                <th>Photo ID</th>
-                                <th>Visitor Name</th>
-                                <th>Original Filename</th>
-                                <th>Upload Date</th>
+                                <th>ID</th>
                                 <th>Preview</th>
+                                <th>Visitor</th>
+                                <th>Original Filename</th>
+                                <th>Uploaded</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -158,11 +170,25 @@ $conn->close();
                                 <tr>
 
                                     <td class="photo-id">
-                                        <?= htmlspecialchars(
+                                        #<?= htmlspecialchars(
                                             (string) $photo['id'],
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
+                                    </td>
+
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="photo-preview-btn"
+                                            data-src="../api/photo.php?id=<?= (int) $photo['id'] ?>"
+                                            aria-label="Inspect photo <?= (int) $photo['id'] ?>">
+                                            <img
+                                                class="photo-preview"
+                                                src="../api/photo.php?id=<?= (int) $photo['id'] ?>"
+                                                alt="Photo preview"
+                                                loading="lazy">
+                                        </button>
                                     </td>
 
                                     <td>
@@ -181,20 +207,12 @@ $conn->close();
                                         ) ?>
                                     </td>
 
-                                    <td>
+                                    <td class="photo-id">
                                         <?= htmlspecialchars(
                                             (string) $photo['uploaded_at'],
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
-                                    </td>
-
-                                    <td>
-                                        <img
-                                            class="photo-preview"
-                                            src="../api/photo.php?id=<?= (int) $photo['id'] ?>"
-                                            alt="Photo preview"
-                                            loading="lazy">
                                     </td>
 
                                     <td>
@@ -221,7 +239,7 @@ $conn->close();
                                             <button
                                                 type="submit"
                                                 class="delete-button">
-                                                Delete
+                                                Remove
                                             </button>
 
                                         </form>
@@ -243,6 +261,56 @@ $conn->close();
         </section>
 
     </main>
+
+    <div id="lightboxModal" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo preview">
+        <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Close preview">&times;</button>
+        <img id="lightboxImage" src="" alt="Full size visitor photo">
+    </div>
+
+    <script>
+        (function () {
+            const modal = document.getElementById('lightboxModal');
+            const modalImg = document.getElementById('lightboxImage');
+            const closeBtn = document.getElementById('lightboxClose');
+
+            document.querySelectorAll('.photo-preview-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const src = btn.getAttribute('data-src');
+                    if (src && modal && modalImg) {
+                        modalImg.src = src;
+                        modal.classList.add('is-open');
+                    }
+                });
+            });
+
+            function closeModal() {
+                if (modal) {
+                    modal.classList.remove('is-open');
+                    if (modalImg) {
+                        modalImg.src = '';
+                    }
+                }
+            }
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', closeModal);
+            }
+
+            if (modal) {
+                modal.addEventListener('click', function (e) {
+                    if (e.target === modal) {
+                        closeModal();
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+        })();
+    </script>
 
 </body>
 

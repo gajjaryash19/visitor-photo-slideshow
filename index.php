@@ -64,13 +64,13 @@ $conn->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Visitor Photo Slideshow</title>
+    <title>Visitor Photo Slideshow — Live Exhibition</title>
 
-    <!-- Inter font -->
+    <!-- Editorial typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="assets/css/style.css">
@@ -78,156 +78,233 @@ $conn->close();
 
 <body class="page-visitor">
 
+    <div class="grain-overlay" aria-hidden="true"></div>
+
     <main class="page-container">
 
-        <div class="brand">
-            <div class="brand-name">Visitor Photo Slideshow</div>
-        </div>
+        <header class="masthead">
+            <a href="index.php" class="brand-mark">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span>Visitor Photo Slideshow</span>
+            </a>
+
+            <div class="masthead-actions">
+                <a href="slideshow.php" class="pill-link">
+                    <span>View Exhibition</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+            </div>
+        </header>
 
         <section class="content-card">
 
             <?php if ($visitor): ?>
 
-                <div class="welcome-section">
+                <div class="visitor-bento">
 
-                    <h1>Welcome back, <?= htmlspecialchars(
-                                            $visitor['name'],
+                    <aside class="monograph-panel">
+                        <div class="monograph-top">
+                            <span class="eyebrow">Contributor Pass</span>
+                            <span class="monograph-index">02 / UPLOAD</span>
+                        </div>
+
+                        <div class="aperture-art" aria-hidden="true">
+                            <span class="aperture-node"></span>
+                            <span class="aperture-node"></span>
+                        </div>
+
+                        <div class="monograph-body">
+                            <h1>Welcome back, <em><?= htmlspecialchars(
+                                                        $visitor['name'],
+                                                        ENT_QUOTES,
+                                                        'UTF-8'
+                                                    ) ?></em>.</h1>
+
+                            <p class="monograph-copy">
+                                Select up to five photographs from your roll to project onto the live exhibition screen.
+                            </p>
+
+                            <div class="spec-row">
+                                <span class="spec-chip">01—05 FRAMES</span>
+                                <span class="spec-chip">MAX 5 MB</span>
+                                <span class="spec-chip">JPG · PNG · WEBP</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <section class="studio-panel">
+
+                        <span class="eyebrow">Studio Submission</span>
+                        <h2>Upload your frames</h2>
+
+                        <p class="description">
+                            Drag and drop your photographs below, or browse from your device.
+                        </p>
+
+                        <form
+                            id="uploadForm"
+                            action="api/upload.php"
+                            method="POST"
+                            enctype="multipart/form-data">
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="<?= htmlspecialchars(
+                                            $_SESSION['csrf_token'],
                                             ENT_QUOTES,
                                             'UTF-8'
-                                        ) ?></h1>
+                                        ) ?>">
 
-                    <p class="description">
-                        You are recognized as a returning or registered visitor.
-                        You can upload additional photos below.
-                    </p>
+                            <div class="field">
 
-                </div>
+                                <div class="field-label-row">
+                                    <label for="photos">Select photographs</label>
+                                    <span id="selectionCounter" class="selection-counter">0 / 5 selected</span>
+                                </div>
 
-                <section>
+                                <div class="file-area" id="fileDropzone">
 
-                    <h2 class="section-heading">Upload your photos</h2>
+                                    <div class="file-area-icon" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M12 16V4M12 4L7 9M12 4L17 9" stroke-linecap="round" stroke-linejoin="round" />
+                                            <path d="M4 17V19C4 20.1046 4.89543 21 6 21H18C19.1046 21 20 20.1046 20 19V17" stroke-linecap="round" />
+                                        </svg>
+                                    </div>
 
-                    <p class="description">
-                        Share your photos with the visitor slideshow.
-                        Please select up to 5 images.
-                    </p>
+                                    <p class="file-area-title">Drop images here or click to browse</p>
 
-                    <form
-                        id="uploadForm"
-                        action="api/upload.php"
-                        method="POST"
-                        enctype="multipart/form-data">
+                                    <input
+                                        type="file"
+                                        id="photos"
+                                        name="photos[]"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        multiple
+                                        required>
 
-                        <input
-                            type="hidden"
-                            name="csrf_token"
-                            value="<?= htmlspecialchars(
-                                        $_SESSION['csrf_token'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>">
+                                    <p class="file-help">
+                                        JPEG, PNG or WebP &bull; Up to 5 MB per frame
+                                    </p>
 
-                        <div class="field">
+                                </div>
 
-                            <label for="photos">Choose your photos</label>
-
-                            <div class="file-area">
-
-                                <input
-                                    type="file"
-                                    id="photos"
-                                    name="photos[]"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    multiple
-                                    required>
-
-                                <p class="file-help">
-                                    Supported formats: JPEG, PNG and WebP.
-                                    Maximum 5 photos, 5 MB per photo.
-                                </p>
+                                <div id="previewStrip" class="preview-strip" aria-live="polite"></div>
+                                <button type="button" id="clearSelectionBtn" class="clear-selection-btn">
+                                    Clear selection
+                                </button>
 
                             </div>
 
-                        </div>
+                            <div class="consent-area">
 
-                        <div class="consent-area">
+                                <input
+                                    type="checkbox"
+                                    id="consent"
+                                    name="consent"
+                                    value="1"
+                                    required>
 
-                            <input
-                                type="checkbox"
-                                id="consent"
-                                name="consent"
-                                value="1"
-                                required>
+                                <label for="consent">
+                                    I grant permission for these photographs to be displayed publicly in the live exhibition slideshow.
+                                </label>
 
-                            <label for="consent">
-                                I give permission for these photos to be
-                                displayed publicly in the visitor slideshow.
-                            </label>
+                            </div>
 
-                        </div>
+                            <button
+                                type="submit"
+                                id="uploadButton"
+                                class="primary-button">
+                                <span>Publish to Slideshow</span>
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
 
-                        <button
-                            type="submit"
-                            id="uploadButton"
-                            class="primary-button">
-                            Upload Photos
-                        </button>
+                        </form>
 
-                    </form>
+                        <div
+                            id="uploadMessage"
+                            class="upload-message"
+                            role="status"
+                            aria-live="polite"></div>
 
-                    <p
-                        id="uploadMessage"
-                        class="upload-message"
-                        role="status"
-                        aria-live="polite">
-                    </p>
-
-                </section>
+                    </section>
+                </div>
 
             <?php else: ?>
 
-                <section>
+                <div class="registration-bento">
 
-                    <h1>Welcome</h1>
-
-                    <p class="description">
-                        Register as a visitor to share your photos
-                        with the visitor slideshow.
-                    </p>
-
-                    <form method="POST" action="index.php">
-
-                        <input
-                            type="hidden"
-                            name="csrf_token"
-                            value="<?= htmlspecialchars(
-                                        $_SESSION['csrf_token'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ) ?>">
-
-                        <div class="field">
-
-                            <label for="name">Your name</label>
-
-                            <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                maxlength="100"
-                                placeholder="Enter your name"
-                                autocomplete="name"
-                                required>
-
+                    <aside class="monograph-panel">
+                        <div class="monograph-top">
+                            <span class="eyebrow">Live Exhibition</span>
+                            <span class="monograph-index">01 / PASS</span>
                         </div>
 
-                        <button type="submit" class="primary-button">
-                            Register
-                        </button>
+                        <div class="aperture-art" aria-hidden="true">
+                            <span class="aperture-node"></span>
+                            <span class="aperture-node"></span>
+                        </div>
 
-                    </form>
+                        <div class="monograph-body">
+                            <h1>Share a <em>moment</em>.</h1>
+                            <p class="monograph-copy">
+                                Contribute your perspective to the shared gallery wall. Register once to begin uploading frames.
+                            </p>
 
-                </section>
+                            <div class="spec-row">
+                                <span class="spec-chip">INSTANT PROJECTION</span>
+                                <span class="spec-chip">CURATED WALL</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <section class="studio-panel">
+                        <span class="eyebrow">Step 01 — Visitor Pass</span>
+                        <h2>Enter the gallery</h2>
+
+                        <p class="description">
+                            Sign in with your name to receive a contributor pass for this session.
+                        </p>
+
+                        <form method="POST" action="index.php">
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="<?= htmlspecialchars(
+                                            $_SESSION['csrf_token'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>">
+
+                            <div class="field">
+
+                                <label for="name">Your name</label>
+
+                                <input
+                                    type="text"
+                                    id="name"
+                                    name="name"
+                                    maxlength="100"
+                                    placeholder="e.g. Elena Vance"
+                                    autocomplete="name"
+                                    required>
+
+                            </div>
+
+                            <button type="submit" class="primary-button">
+                                <span>Continue to Studio</span>
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path d="M3 8H13M13 8L8.5 3.5M13 8L8.5 12.5" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+
+                        </form>
+                    </section>
+                </div>
 
             <?php endif; ?>
 
@@ -246,7 +323,8 @@ $conn->close();
         </section>
 
         <footer class="footer">
-            Visitor Photo Slideshow System
+            <span>VISITOR PHOTO SLIDESHOW &mdash; EXHIBITION SYSTEM</span>
+            <a href="admin/login.php">Curator Access</a>
         </footer>
 
     </main>
